@@ -18,7 +18,9 @@ export function LanguageToggle({
   const { language, setLanguage } = useTranslation();
 
   const sizeClasses = {
-    sm: "h-8 w-[120px]",
+    // sm used to be h-8 (32px) — under the 40px minimum tap height on the
+    // auth pages and user guide where this size is used.
+    sm: "h-10 w-[132px]",
     md: "h-10 w-[160px]",
     lg: "h-12 w-[200px]",
   };
@@ -181,10 +183,12 @@ export function LanguageIconToggle({
         <span className="text-sm font-bold">{language === "en" ? "EN" : "MY"}</span>
       </button>
 
-      {/* Tooltip */}
-      <div className="pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-foreground px-3 py-1.5 text-xs font-medium text-background opacity-0 shadow-lg transition-all duration-200 group-hover:opacity-100">
+      {/* Tooltip: rendered *below* the button — the header wrapper is
+          overflow-hidden, so a -top-10 tooltip was clipped away entirely.
+          focus-within keeps it reachable by keyboard too. */}
+      <div className="pointer-events-none absolute top-full left-1/2 z-50 mt-2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-foreground px-3 py-1.5 text-xs font-medium text-background opacity-0 shadow-lg transition-all duration-200 group-hover:opacity-100 group-focus-within:opacity-100">
         {language === "en" ? "Switch to Burmese" : "Switch to English"}
-        <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 border-4 border-transparent border-t-foreground" />
+        <div className="absolute -top-1 left-1/2 -translate-x-1/2 border-4 border-transparent border-b-foreground" />
       </div>
     </div>
   );

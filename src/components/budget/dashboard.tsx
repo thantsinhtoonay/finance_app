@@ -569,7 +569,10 @@ function StatCard({
       </div>
       <p
         className={cn(
-          "text-[11px] sm:text-base font-bold tabular-nums tracking-tight truncate",
+          // No `truncate`: at 390px each 3-column cell has ~87px, and an 8-9
+          // digit MMK total ellipsizes there. Wrapping (usually after the
+          // currency symbol) keeps the whole number visible.
+          "text-[11px] leading-tight break-words font-bold tabular-nums tracking-tight sm:text-base",
           tone === "income" && "text-income",
           tone === "expense" && "text-expense",
         )}

@@ -156,6 +156,8 @@ function SettingsMain({
 
   return (
     <div className="flex flex-col gap-4">
+      {/* min-w-0 + truncate: an email is one unbreakable token, so without it
+          a long address pushes the row wider than the 390px viewport. */}
       <div className="flex items-center gap-4 mb-2">
         {localAvatarUrl || user?.profileImageUrl ? (
           <div className="relative">
@@ -177,9 +179,9 @@ function SettingsMain({
             />
           </div>
         )}
-        <div>
-          <h2 className="text-xl font-bold">{displayName}</h2>
-          <p className="text-sm text-muted-foreground">{displayEmail}</p>
+        <div className="min-w-0 flex-1">
+          <h2 className="truncate text-xl font-bold">{displayName}</h2>
+          <p className="truncate text-sm text-muted-foreground">{displayEmail}</p>
         </div>
       </div>
 
@@ -435,9 +437,9 @@ function AccountSettings({ onAvatarUploaded }: { onAvatarUploaded: (url: string)
           className="hidden"
           onChange={handleAvatarUpload}
         />
-        <div className="text-center">
-          <p className="font-semibold text-lg">{user?.displayName || t("settings_user")}</p>
-          <p className="text-sm text-muted-foreground">{user?.primaryEmail || t("settings_no_email")}</p>
+        <div className="w-full min-w-0 text-center">
+          <p className="truncate font-semibold text-lg">{user?.displayName || t("settings_user")}</p>
+          <p className="truncate text-sm text-muted-foreground">{user?.primaryEmail || t("settings_no_email")}</p>
         </div>
       </div>
 
@@ -509,8 +511,8 @@ function AccountSettings({ onAvatarUploaded }: { onAvatarUploaded: (url: string)
                     required
                     className="h-10 pl-8 pr-10 text-sm"
                   />
-                  <button type="button" onClick={() => setShowCurrentPassword(!showCurrentPassword)} className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-2.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-primary">
-                    {showCurrentPassword ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
+                  <button type="button" onClick={() => setShowCurrentPassword(!showCurrentPassword)} className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-primary">
+                    {showCurrentPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                   </button>
                 </div>
               </div>
@@ -526,8 +528,8 @@ function AccountSettings({ onAvatarUploaded }: { onAvatarUploaded: (url: string)
                     required
                     className="h-10 pl-8 pr-10 text-sm"
                   />
-                  <button type="button" onClick={() => setShowNewPassword(!showNewPassword)} className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-2.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-primary">
-                    {showNewPassword ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
+                  <button type="button" onClick={() => setShowNewPassword(!showNewPassword)} className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-primary">
+                    {showNewPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                   </button>
                 </div>
               </div>
@@ -662,8 +664,8 @@ function AccountSettings({ onAvatarUploaded }: { onAvatarUploaded: (url: string)
                     required
                     className="h-10 pl-8 pr-10 text-sm"
                   />
-                  <button type="button" onClick={() => setShowDeletePassword(!showDeletePassword)} className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-2.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-primary">
-                    {showDeletePassword ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
+                  <button type="button" onClick={() => setShowDeletePassword(!showDeletePassword)} className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-primary">
+                    {showDeletePassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                   </button>
                 </div>
               </div>

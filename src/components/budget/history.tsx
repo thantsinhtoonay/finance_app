@@ -162,7 +162,8 @@ function HistoryStat({
       </div>
       <p
         className={cn(
-          "truncate text-[11px] font-bold tabular-nums tracking-tight",
+          // Wraps instead of truncating — see StatCard in dashboard.tsx.
+          "break-words text-[11px] font-bold leading-tight tabular-nums tracking-tight",
           tone === "income" && "text-income",
           tone === "expense" && "text-expense",
         )}

@@ -82,7 +82,9 @@ export function CategoryChart({ categories, total }: Props) {
               )}
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-2">
                 <span className="text-xs font-semibold tracking-label text-muted-foreground uppercase">{t("budget_spent")}</span>
-                <span className="max-w-[110px] truncate text-center text-base font-bold tabular-nums tracking-tight text-gradient sm:text-lg">
+                {/* Wraps to two lines inside the donut hole rather than
+                    ellipsizing a 9-digit MMK total. */}
+                <span className="max-w-[116px] break-words text-center text-base font-bold leading-tight tabular-nums tracking-tight text-gradient sm:text-lg">
                   {formatMoney(total)}
                 </span>
               </div>
