@@ -5,8 +5,8 @@ import { getSql } from "@/lib/db";
 /**
  * TEMPORARY diagnostic (CRON_SECRET-gated like keep-awake): reports why
  * recurring occurrences are not materializing for the current month —
- * anchors, due-but-missing dates, tombstones, and per-month row counts.
- * Remove after diagnosis.
+ * anchors, due-but-missing dates, tombstones, series rows, and per-month
+ * row counts. Remove after diagnosis.
  */
 export const Route = createFileRoute("/api/debug/recurring")({
   server: {
@@ -21,6 +21,7 @@ export const Route = createFileRoute("/api/debug/recurring")({
           const sql = await getSql();
           const today = new Date().toISOString().slice(0, 10);
           const monthStart = today.slice(0, 8) + "01";
+          const threeMonthsAgo = today.slice(0, 4) + "-" + String(Math.max(1, Number(today.slice(5, 7)) - 2)).padStart(2, "0") + "-01";
 
           const anchors = await sql.query<{
             id: string;
@@ -71,17 +72,46 @@ export const Route = createFileRoute("/api/debug/recurring")({
           const rowKeys = new Set(existing.map((r) => `${r.series_id}|${r.date}`));
           const tombKeys = new Set(tombstones.map((r) => `${r.series_id}|${r.date}`));
 
-          // Per-user current-month + all-time row counts.
-          const counts = await sql.query<{
-            user_id: string;
-            total: string;
-            month_rows: string;
-          }>(
-            `SELECT user_id, count(*) AS total,
-                    count(*) FILTER (WHERE date >= $1) AS month_rows
-             FROM transactions GROUP BY user_id`,
-            [monthStart],
-          );
+          // Forensics: did recurring EVER exist? tombstones and series_id
+          // survive even if `recurring` itself gets wiped to NULL.
+          const [counts, tombCounts, monthHist, recent] = await Promise.all([
+            sql.query<{
+              user_id: string;
+              total: string;
+              month_rows: string;
+              series_rows: string;
+              min_date: string;
+              max_date: string;
+            }>(
+              `SELECT user_id, count(*) AS total,
+                      count(*) FILTER (WHERE date >= $1) AS month_rows,
+                      count(*) FILTER (WHERE series_id IS NOT NULL) AS series_rows,
+                      min(date) AS min_date, max(date) AS max_date
+               FROM transactions GROUP BY user_id`,
+              [monthStart],
+            ),
+            sql.query<{ user_id: string; n: string }>(
+              `SELECT user_id, count(*) AS n FROM recurring_tombstones GROUP BY user_id`,
+            ),
+            sql.query<{ user_id: string; ym: string; n: string }>(
+              `SELECT user_id, left(date::text, 7) AS ym, count(*) AS n
+               FROM transactions WHERE date >= $1
+               GROUP BY user_id, left(date::text, 7) ORDER BY user_id, ym`,
+              [threeMonthsAgo],
+            ),
+            sql.query<{
+              user_id: string;
+              date: string;
+              type: string;
+              amount: string;
+              note: string;
+              recurring: string | null;
+              series_id: string | null;
+            }>(
+              `SELECT user_id, date, type, amount, note, recurring, series_id
+               FROM transactions ORDER BY date DESC, created_at DESC LIMIT 12`,
+            ),
+          ]);
 
           const byUser = new Map<string, any>();
           for (const p of perAnchor) {
@@ -101,6 +131,13 @@ export const Route = createFileRoute("/api/debug/recurring")({
             });
           }
 
+          const tombByUser = new Map(tombCounts.map((t) => [t.user_id, Number(t.n)]));
+          const histByUser = new Map<string, Record<string, number>>();
+          for (const h of monthHist) {
+            if (!histByUser.has(h.user_id)) histByUser.set(h.user_id, {});
+            histByUser.get(h.user_id)![h.ym] = Number(h.n);
+          }
+
           return Response.json({
             today,
             monthStart,
@@ -108,7 +145,21 @@ export const Route = createFileRoute("/api/debug/recurring")({
               userId: c.user_id,
               totalRows: Number(c.total),
               currentMonthRows: Number(c.month_rows),
+              seriesRows: Number(c.series_rows),
+              tombstones: tombByUser.get(c.user_id) ?? 0,
+              minDate: c.min_date,
+              maxDate: c.max_date,
+              months: histByUser.get(c.user_id) ?? {},
               anchors: byUser.get(c.user_id) ?? [],
+            })),
+            recentRows: recent.map((r) => ({
+              userId: r.user_id.slice(0, 6),
+              date: r.date,
+              type: r.type,
+              amount: r.amount,
+              recurring: r.recurring,
+              hasSeries: r.series_id != null,
+              note: (r.note ?? "").slice(0, 30),
             })),
           });
         } catch (e) {
