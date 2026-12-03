@@ -101,8 +101,6 @@ export interface TranslationKeys {
   
   // Dashboard
   dashboard_remaining: string;
-  dashboard_carried: string;
-  dashboard_available: string;
   dashboard_income: string;
   dashboard_expenses: string;
   dashboard_savings: string;

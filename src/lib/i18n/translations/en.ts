@@ -66,8 +66,6 @@ export const en: TranslationKeys = {
   
   // Dashboard
   dashboard_remaining: "Remaining this month",
-  dashboard_carried: "Carried from previous months",
-  dashboard_available: "Available balance",
   dashboard_income: "Income",
   dashboard_expenses: "Expenses",
   dashboard_savings: "Savings",

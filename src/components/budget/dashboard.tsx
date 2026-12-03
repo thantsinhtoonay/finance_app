@@ -124,11 +124,12 @@ export function Dashboard() {
     [transactions, selectedMonth, filter],
   );
 
-  // Savings tone/progress counts the carried-in balance (user-facing
-  // expectation: leftover months roll into the next one), while the hero
-  // number and `overspent` stay strictly monthly as labeled.
+  // The hero number, its color, the savings stat tone, and the savings goal
+  // card all use `available` (monthly net + carry-in from every earlier
+  // month). The carryover calculation itself lives in summarizeMonth; the
+  // strictly-monthly `summary.remaining` still drives the per-month lists.
   const leftover = summary.available - monthlyGoal;
-  const overspent = summary.remaining < 0;
+  const overspent = summary.available < 0;
   const goalMet = summary.remaining >= monthlyGoal && monthlyGoal > 0;
 
   const currentYear = yearKey();
@@ -386,29 +387,8 @@ export function Dashboard() {
                         overspent ? "text-expense" : "text-gradient",
                       )}
                     >
-                      {formatMoney(summary.remaining)}
+                      {formatMoney(summary.available)}
                     </p>
-                    {summary.carried !== 0 && (
-                      <div className="mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-xs sm:text-sm">
-                        <span className="text-muted-foreground">
-                          {t("dashboard_carried")}:{" "}
-                          <span className="font-semibold tabular-nums text-foreground">
-                            {formatMoney(summary.carried)}
-                          </span>
-                        </span>
-                        <span className="text-muted-foreground">
-                          {t("dashboard_available")}:{" "}
-                          <span
-                            className={cn(
-                              "font-semibold tabular-nums",
-                              summary.available < 0 ? "text-expense" : "text-income",
-                            )}
-                          >
-                            {formatMoney(summary.available)}
-                          </span>
-                        </span>
-                      </div>
-                    )}
                   </div>
                   <div className="flex items-center gap-0.5 self-end sm:self-auto">
                     <Button
