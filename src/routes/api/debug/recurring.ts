@@ -74,7 +74,7 @@ export const Route = createFileRoute("/api/debug/recurring")({
 
           // Forensics: did recurring EVER exist? tombstones and series_id
           // survive even if `recurring` itself gets wiped to NULL.
-          const [counts, tombCounts, monthHist, recent] = await Promise.all([
+          const [counts, tombCounts, monthHist, recent, emails, decRows] = await Promise.all([
             sql.query<{
               user_id: string;
               total: string;
@@ -82,11 +82,15 @@ export const Route = createFileRoute("/api/debug/recurring")({
               series_rows: string;
               min_date: string;
               max_date: string;
+              nov_income: string;
+              nov_expense: string;
             }>(
               `SELECT user_id, count(*) AS total,
                       count(*) FILTER (WHERE date >= $1) AS month_rows,
                       count(*) FILTER (WHERE series_id IS NOT NULL) AS series_rows,
-                      min(date) AS min_date, max(date) AS max_date
+                      min(date) AS min_date, max(date) AS max_date,
+                      coalesce(sum(amount) FILTER (WHERE date >= '2026-11-01' AND date < '2026-12-01' AND type = 'income'), 0) AS nov_income,
+                      coalesce(sum(amount) FILTER (WHERE date >= '2026-11-01' AND date < '2026-12-01' AND type = 'expense'), 0) AS nov_expense
                FROM transactions GROUP BY user_id`,
               [monthStart],
             ),
@@ -111,6 +115,11 @@ export const Route = createFileRoute("/api/debug/recurring")({
               `SELECT user_id, date, type, amount, note, recurring, series_id
                FROM transactions ORDER BY date DESC, created_at DESC LIMIT 12`,
             ),
+            sql.query<{ id: string; email: string }>(`SELECT id, email FROM "user"`),
+            sql.query<{ user_id: string; date: string; created_at: string; amount: string }>(
+              `SELECT user_id, date, created_at::text, amount FROM transactions
+               WHERE date >= '2026-12-01' ORDER BY created_at`,
+            ),
           ]);
 
           const byUser = new Map<string, any>();
@@ -132,25 +141,35 @@ export const Route = createFileRoute("/api/debug/recurring")({
           }
 
           const tombByUser = new Map(tombCounts.map((t) => [t.user_id, Number(t.n)]));
-          const histByUser = new Map<string, Record<string, number>>();
+          const histByUser = new Map<string, Array<{ ym: string; n: number }>>();
           for (const h of monthHist) {
-            if (!histByUser.has(h.user_id)) histByUser.set(h.user_id, {});
-            histByUser.get(h.user_id)![h.ym] = Number(h.n);
+            if (!histByUser.has(h.user_id)) histByUser.set(h.user_id, []);
+            histByUser.get(h.user_id)!.push({ ym: h.ym, n: Number(h.n) });
           }
+          const emailByUser = new Map(emails.map((e) => [e.id, e.email]));
 
           return Response.json({
             today,
             monthStart,
             users: counts.map((c) => ({
               userId: c.user_id,
+              email: emailByUser.get(c.user_id) ?? "?",
               totalRows: Number(c.total),
               currentMonthRows: Number(c.month_rows),
               seriesRows: Number(c.series_rows),
               tombstones: tombByUser.get(c.user_id) ?? 0,
               minDate: c.min_date,
               maxDate: c.max_date,
-              months: histByUser.get(c.user_id) ?? {},
+              novIncome: String(c.nov_income),
+              novExpense: String(c.nov_expense),
+              months: histByUser.get(c.user_id) ?? [],
               anchors: byUser.get(c.user_id) ?? [],
+            })),
+            decRows: decRows.map((r) => ({
+              userId: r.user_id.slice(0, 8),
+              date: r.date,
+              createdAt: r.created_at,
+              amount: r.amount,
             })),
             recentRows: recent.map((r) => ({
               userId: r.user_id.slice(0, 6),
