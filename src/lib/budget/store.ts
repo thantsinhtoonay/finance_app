@@ -1,6 +1,9 @@
 import { create } from "zustand";
-import { categoryById } from "./categories";
-import { monthKey, monthShortLabel } from "./format";
+// Explicit .ts extensions (repo convention for Node-testable modules, see
+// report-data.ts): the unit tests run under node --experimental-strip-types,
+// whose ESM resolver cannot guess extensionless relative imports.
+import { categoryById } from "./categories.ts";
+import { monthKey, monthShortLabel } from "./format.ts";
 import type {
   AppData,
   CategoryBudget,
@@ -347,16 +350,27 @@ export function summarizeMonth(
   month: string,
   categoryBudgets: CategoryBudget[] = [],
 ): MonthSummary {
-  const monthTxs = transactions.filter((t) => t.date.startsWith(month));
+  const monthStart = `${month}-01`;
   let income = 0;
   let expenses = 0;
+  let carried = 0;
+  let count = 0;
   const bucket = new Map<string, number>();
 
-  for (const t of monthTxs) {
-    if (t.type === "income") income += t.amount;
-    else {
-      expenses += t.amount;
-      bucket.set(t.category, (bucket.get(t.category) ?? 0) + t.amount);
+  // Single pass: bucket this month's rows AND net out everything dated
+  // earlier (ISO YYYY-MM-DD strings sort lexicographically, so a plain
+  // string compare against "YYYY-MM-01" is safe). Future-dated rows are
+  // ignored by both branches.
+  for (const t of transactions) {
+    if (t.date.startsWith(month)) {
+      count++;
+      if (t.type === "income") income += t.amount;
+      else {
+        expenses += t.amount;
+        bucket.set(t.category, (bucket.get(t.category) ?? 0) + t.amount);
+      }
+    } else if (t.date < monthStart) {
+      carried += t.type === "income" ? t.amount : -t.amount;
     }
   }
 
@@ -381,7 +395,9 @@ export function summarizeMonth(
     income,
     expenses,
     remaining: income - expenses,
-    count: monthTxs.length,
+    carried,
+    available: carried + (income - expenses),
+    count,
     byCategory,
   };
 }

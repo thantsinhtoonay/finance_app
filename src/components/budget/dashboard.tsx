@@ -124,7 +124,10 @@ export function Dashboard() {
     [transactions, selectedMonth, filter],
   );
 
-  const leftover = summary.remaining - monthlyGoal;
+  // Savings tone/progress counts the carried-in balance (user-facing
+  // expectation: leftover months roll into the next one), while the hero
+  // number and `overspent` stay strictly monthly as labeled.
+  const leftover = summary.available - monthlyGoal;
   const overspent = summary.remaining < 0;
   const goalMet = summary.remaining >= monthlyGoal && monthlyGoal > 0;
 
@@ -385,6 +388,27 @@ export function Dashboard() {
                     >
                       {formatMoney(summary.remaining)}
                     </p>
+                    {summary.carried !== 0 && (
+                      <div className="mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-xs sm:text-sm">
+                        <span className="text-muted-foreground">
+                          {t("dashboard_carried")}:{" "}
+                          <span className="font-semibold tabular-nums text-foreground">
+                            {formatMoney(summary.carried)}
+                          </span>
+                        </span>
+                        <span className="text-muted-foreground">
+                          {t("dashboard_available")}:{" "}
+                          <span
+                            className={cn(
+                              "font-semibold tabular-nums",
+                              summary.available < 0 ? "text-expense" : "text-income",
+                            )}
+                          >
+                            {formatMoney(summary.available)}
+                          </span>
+                        </span>
+                      </div>
+                    )}
                   </div>
                   <div className="flex items-center gap-0.5 self-end sm:self-auto">
                     <Button
@@ -453,7 +477,7 @@ export function Dashboard() {
             </Suspense>
               <SavingsGoal
                 goal={monthlyGoal}
-                remaining={summary.remaining}
+                remaining={summary.available}
                 onChangeGoal={setMonthlyGoal}
               />
             </div>

@@ -27,6 +27,11 @@ export type MonthSummary = {
   income: number;
   expenses: number;
   remaining: number;
+  /** Net (income − expenses) from every date strictly before this month —
+   *  the leftover carried into the selected month. */
+  carried: number;
+  /** carried + remaining: what the user can actually draw on this month. */
+  available: number;
   count: number;
   byCategory: CategoryTotal[];
 };

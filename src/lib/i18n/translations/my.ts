@@ -21,6 +21,8 @@ export const my: TranslationKeys = {
   
   // Dashboard
   dashboard_remaining: "ယခုလကျန်ငွေ",
+  dashboard_carried: "ယခင်လများမှ ကျန်ငွေ",
+  dashboard_available: "စုစုပေါင်းလက်ကျန်ငွေ",
   dashboard_income: "ဝင်ငွေ",
   dashboard_expenses: "ထွက်ငွေ",
   dashboard_savings: "အပိုငွေ",
