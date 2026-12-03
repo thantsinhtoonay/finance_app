@@ -132,7 +132,7 @@ interface SavingsGoal {
 - Dark mode via `.dark` class on `<html>` — overrides CSS custom properties
 - Glass effects: `.glass-card` utility class
 - Gradients: `.gradient-gold`, `.gradient-card`, `.text-gradient`
-- Animations: `.animate-fade-in`, `.animate-slide-up`, `.animate-scale-in`
+- Animations: `.animate-scale-in`, `.animate-glass-in` (only live utilities — `glassIn`/`scaleIn` keyframes; no `filter: blur()` in keyframes, framer-motion wrapped in `<MotionConfig reducedMotion="user">` in `__root.tsx`)
 - Components use `cn()` helper for conditional classes
 - Semantic income/expense colors come from tokens — never hardcode emerald/red
 

@@ -1,4 +1,5 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import { MotionConfig } from "framer-motion";
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { ThemeInit } from "@/components/budget/theme-init";
@@ -32,7 +33,14 @@ function RootShell() {
         <I18nInit />
         <PreviewHostBridge />
         <AuthProvider>
-          <Outlet />
+          {/* reducedMotion="user": framer-motion springs/layout animations
+              ignore the OS "reduce motion" setting by default; this makes
+              every motion.* component in the app honor it (CSS animations
+              are already covered by the prefers-reduced-motion block in
+              styles.css). */}
+          <MotionConfig reducedMotion="user">
+            <Outlet />
+          </MotionConfig>
         </AuthProvider>
         <Scripts />
       </body>

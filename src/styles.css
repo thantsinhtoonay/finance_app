@@ -230,7 +230,13 @@
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 249, 240, 0.3);
-    transition: all 0.3s var(--ease-out-smooth);
+    /* Explicit props, never `all`: `all` would also watch backdrop-filter
+       (the most expensive property to animate) and forces the browser to
+       diff every property on each state change. */
+    transition:
+      background-color 0.3s var(--ease-out-smooth),
+      border-color 0.3s var(--ease-out-smooth),
+      box-shadow 0.3s var(--ease-out-smooth);
   }
 
   .dark .glass-input {
@@ -261,7 +267,12 @@
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     border: 1px solid rgba(255, 249, 240, 0.2);
-    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    /* See .glass-input: explicit props instead of `all` so the (static)
+       backdrop-filter is never a transition candidate. */
+    transition:
+      background-color 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+      border-color 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+      box-shadow 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
   .dark .glass-toggle {
@@ -278,12 +289,6 @@
   .dark .glass-toggle-active {
     background: var(--color-primary);
     box-shadow: 0 0 16px rgba(212, 168, 67, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  }
-
-  .glass-toggle-knob {
-    background: white;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15), 0 1px 2px rgba(0, 0, 0, 0.1);
-    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
   /* ── Gradient utilities ────────────────────────────────────────── */
@@ -325,59 +330,17 @@
     background-clip: text;
   }
 
-  /* ── Enhanced animation utilities ──────────────────────────────── */
-  .animate-fade-in {
-    animation: fadeIn 0.4s var(--ease-out-smooth) both;
-  }
-
-  .animate-slide-up {
-    animation: slideUp 0.5s var(--ease-out-smooth) both;
-  }
-
-  .animate-scale-in {
-    animation: scaleIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-  }
-
-  .animate-slide-in-right {
-    animation: slideInRight 0.4s var(--ease-out-smooth) both;
-  }
-
-  .animate-slide-in-left {
-    animation: slideInLeft 0.4s var(--ease-out-smooth) both;
-  }
-
-  .animate-bounce-in {
-    animation: bounceIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-  }
-
-  .animate-pulse-glow {
-    animation: pulseGlow 2s ease-in-out infinite;
-  }
-
-  .animate-shimmer {
-    animation: shimmer 2s linear infinite;
-  }
-
-  .animate-glass-in {
-    animation: glassIn 0.5s var(--ease-out-smooth) both;
-  }
-
-  .animate-toggle {
-    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  /* ── Stagger children animation ────────────────────────────────── */
-  .stagger-children > * {
-    animation: slideUp 0.5s var(--ease-out-smooth) both;
-  }
-  .stagger-children > *:nth-child(1) { animation-delay: 0ms; }
-  .stagger-children > *:nth-child(2) { animation-delay: 60ms; }
-  .stagger-children > *:nth-child(3) { animation-delay: 120ms; }
-  .stagger-children > *:nth-child(4) { animation-delay: 180ms; }
-  .stagger-children > *:nth-child(5) { animation-delay: 240ms; }
-  .stagger-children > *:nth-child(6) { animation-delay: 300ms; }
-  .stagger-children > *:nth-child(7) { animation-delay: 360ms; }
-  .stagger-children > *:nth-child(8) { animation-delay: 420ms; }
+  /* ── Animation utilities ─────────────────────────────────────────
+     NOTE: .animate-scale-in and .animate-glass-in are registered with
+     Tailwind v4's @utility directive at the bottom of this file (top
+     level), not here — variants like `data-[state=open]:animate-glass-in`
+     only compile for @utility-registered utilities. Classes left in this
+     @layer block are plain CSS that silently ignores any `variant:`
+     prefix (that bug hid the dialog/select/dropdown open animation).
+     The original utility set (fade-in, slide-up, bounce-in, shimmer,
+     pulse-glow, stagger-children, …) was provably unused and removed in
+     the animation pass — reintroduce a utility only together with its
+     @keyframes AND a consumer. */
 
   /* ── Touch-friendly utilities ──────────────────────────────────── */
   .touch-target {
@@ -429,61 +392,37 @@
   }
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+/* ── Animation utilities (Tailwind v4 @utility) ─────────────────────
+   Registered via @utility so variants compile — this is what makes
+   `data-[state=open]:animate-glass-in` (dialog/alert-dialog/select/
+   dropdown-menu open animation) actually generate CSS. Plain classes
+   inside @layer utilities do NOT support variants in Tailwind v4. */
+@utility animate-scale-in {
+  animation: scaleIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
+@utility animate-glass-in {
+  animation: glassIn 0.5s var(--ease-out-smooth) both;
 }
 
+/* Only keyframes with live consumers: scaleIn (.animate-scale-in) and
+   glassIn (.animate-glass-in). The original set also had fadeIn, slideUp,
+   slideInRight/Left, bounceIn, pulseGlow, shimmer, slideDown and
+   horizontalSlide — none were referenced anywhere, so they were removed
+   in the animation pass. */
 @keyframes scaleIn {
   from { opacity: 0; transform: scale(0.95); }
   to { opacity: 1; transform: scale(1); }
 }
 
-@keyframes slideInRight {
-  from { opacity: 0; transform: translateX(20px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-
-@keyframes slideInLeft {
-  from { opacity: 0; transform: translateX(-20px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-
-@keyframes bounceIn {
-  0% { opacity: 0; transform: scale(0.3); }
-  50% { opacity: 1; transform: scale(1.05); }
-  70% { transform: scale(0.9); }
-  100% { opacity: 1; transform: scale(1); }
-}
-
-@keyframes pulseGlow {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(184, 134, 11, 0.4); }
-  50% { box-shadow: 0 0 0 8px rgba(184, 134, 11, 0); }
-}
-
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-
+/* No `filter: blur()` on purpose: animating blur runs a GPU shader pass
+   per frame for every card/dialog at once, and the `to` frame's lingering
+   `filter: blur(0)` would pin each element to its own compositing layer
+   permanently. Opacity + transform composite on the GPU and stay smooth
+   on low-end phones. */
 @keyframes glassIn {
-  from { opacity: 0; transform: scale(0.96) translateY(8px); filter: blur(4px); }
-  to { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
-}
-
-@keyframes slideDown {
-  from { opacity: 0; transform: translateY(-10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes horizontalSlide {
-  from { transform: translateX(100%); }
-  to { transform: translateX(0); }
+  from { opacity: 0; transform: scale(0.96) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
