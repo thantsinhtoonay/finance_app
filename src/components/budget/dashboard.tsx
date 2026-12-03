@@ -109,8 +109,11 @@ export function Dashboard() {
   const loaded = useBudgetStore((s) => s.loaded);
 
   useEffect(() => {
+    // Re-check on month navigation too: loadFromServer is a cheap no-op when
+    // today's data is already fresh, but after a day/month rollover it
+    // refetches so newly-due recurring occurrences appear without a reload.
     loadFromServer();
-  }, [loadFromServer]);
+  }, [loadFromServer, selectedMonth]);
 
   const summary = useMemo(
     () => summarizeMonth(transactions, selectedMonth, categoryBudgets),

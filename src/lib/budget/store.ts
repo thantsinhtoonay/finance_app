@@ -31,6 +31,9 @@ type BudgetState = {
   selectedMonth: string;
   categoryBudgets: CategoryBudget[];
   loaded: boolean;
+  /** UTC date (`YYYY-MM-DD`) the last successful load ran — materialization
+   *  is date-driven on the server, so a new day means new due occurrences. */
+  loadedAt: string | null;
   addTransaction: (draft: Draft) => Promise<void>;
   updateTransaction: (id: string, draft: Draft) => Promise<void>;
   deleteTransaction: (id: string) => Promise<void>;
@@ -105,12 +108,17 @@ export const useBudgetStore = create<BudgetState>()((set, get) => ({
     { categoryId: "shopping", limit: 250 },
   ],
   loaded: false,
+  loadedAt: null,
 
   loadFromServer: async () => {
-    // Loaded once per session: navigating away and back (Dashboard remount)
-    // must not refetch the world. Sign-out does a full page load, so this
+    // Fresh for TODAY: skip. Navigating away and back (Dashboard remount) or
+    // tapping through months must not refetch the world — but a new calendar
+    // day must: the server materializes recurring occurrences up to "today",
+    // so a tab left open across a month boundary would otherwise keep showing
+    // last month's data forever. Sign-out does a full page load, so this
     // never leaks one user's data into another's session.
-    if (get().loaded) return;
+    const today = new Date().toISOString().slice(0, 10);
+    if (get().loaded && get().loadedAt === today) return;
     if (inflightLoad) return inflightLoad;
     inflightLoad = (async () => {
       try {
@@ -155,7 +163,9 @@ export const useBudgetStore = create<BudgetState>()((set, get) => ({
 
         // Only mark loaded when every endpoint succeeded — a partial failure
         // leaves loaded=false so the next mount retries the whole load.
-        next.loaded = txRes.ok && budgetRes.ok && settingsRes.ok;
+        const allOk = txRes.ok && budgetRes.ok && settingsRes.ok;
+        next.loaded = allOk;
+        next.loadedAt = allOk ? today : null;
         set(next);
       } catch (err) {
         console.error("Failed to load data from server:", err);

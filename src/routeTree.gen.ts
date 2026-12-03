@@ -18,6 +18,7 @@ import { Route as UserGuideRouteImport } from './routes/user-guide'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiBudgetsIndexRouteImport } from './routes/api/budgets/index'
 import { Route as ApiCronKeepAwakeRouteImport } from './routes/api/cron/keep-awake'
+import { Route as ApiDebugRecurringRouteImport } from './routes/api/debug/recurring'
 import { Route as ApiSettingsIndexRouteImport } from './routes/api/settings/index'
 import { Route as ApiTransactionsIndexRouteImport } from './routes/api/transactions/index'
 import { Route as ApiTransactionsIdRouteImport } from './routes/api/transactions/$id'
@@ -67,6 +68,11 @@ const ApiCronKeepAwakeRoute = ApiCronKeepAwakeRouteImport.update({
   path: '/api/cron/keep-awake',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiDebugRecurringRoute = ApiDebugRecurringRouteImport.update({
+  id: '/api/debug/recurring',
+  path: '/api/debug/recurring',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiSettingsIndexRoute = ApiSettingsIndexRouteImport.update({
   id: '/api/settings/',
   path: '/api/settings/',
@@ -92,6 +98,7 @@ export interface FileRoutesByFullPath {
   '/user-guide': typeof UserGuideRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/cron/keep-awake': typeof ApiCronKeepAwakeRoute
+  '/api/debug/recurring': typeof ApiDebugRecurringRoute
   '/api/transactions/$id': typeof ApiTransactionsIdRoute
   '/api/budgets/': typeof ApiBudgetsIndexRoute
   '/api/settings/': typeof ApiSettingsIndexRoute
@@ -106,6 +113,7 @@ export interface FileRoutesByTo {
   '/user-guide': typeof UserGuideRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/cron/keep-awake': typeof ApiCronKeepAwakeRoute
+  '/api/debug/recurring': typeof ApiDebugRecurringRoute
   '/api/transactions/$id': typeof ApiTransactionsIdRoute
   '/api/budgets': typeof ApiBudgetsIndexRoute
   '/api/settings': typeof ApiSettingsIndexRoute
@@ -121,6 +129,7 @@ export interface FileRoutesById {
   '/user-guide': typeof UserGuideRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/cron/keep-awake': typeof ApiCronKeepAwakeRoute
+  '/api/debug/recurring': typeof ApiDebugRecurringRoute
   '/api/transactions/$id': typeof ApiTransactionsIdRoute
   '/api/budgets/': typeof ApiBudgetsIndexRoute
   '/api/settings/': typeof ApiSettingsIndexRoute
@@ -137,6 +146,7 @@ export interface FileRouteTypes {
     | '/user-guide'
     | '/api/auth/$'
     | '/api/cron/keep-awake'
+    | '/api/debug/recurring'
     | '/api/transactions/$id'
     | '/api/budgets/'
     | '/api/settings/'
@@ -151,6 +161,7 @@ export interface FileRouteTypes {
     | '/user-guide'
     | '/api/auth/$'
     | '/api/cron/keep-awake'
+    | '/api/debug/recurring'
     | '/api/transactions/$id'
     | '/api/budgets'
     | '/api/settings'
@@ -165,6 +176,7 @@ export interface FileRouteTypes {
     | '/user-guide'
     | '/api/auth/$'
     | '/api/cron/keep-awake'
+    | '/api/debug/recurring'
     | '/api/transactions/$id'
     | '/api/budgets/'
     | '/api/settings/'
@@ -180,6 +192,7 @@ export interface RootRouteChildren {
   UserGuideRoute: typeof UserGuideRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiCronKeepAwakeRoute: typeof ApiCronKeepAwakeRoute
+  ApiDebugRecurringRoute: typeof ApiDebugRecurringRoute
   ApiTransactionsIdRoute: typeof ApiTransactionsIdRoute
   ApiBudgetsIndexRoute: typeof ApiBudgetsIndexRoute
   ApiSettingsIndexRoute: typeof ApiSettingsIndexRoute
@@ -251,6 +264,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiCronKeepAwakeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/debug/recurring': {
+      id: '/api/debug/recurring'
+      path: '/api/debug/recurring'
+      fullPath: '/api/debug/recurring'
+      preLoaderRoute: typeof ApiDebugRecurringRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/settings/': {
       id: '/api/settings/'
       path: '/api/settings'
@@ -284,6 +304,7 @@ const rootRouteChildren: RootRouteChildren = {
   UserGuideRoute: UserGuideRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiCronKeepAwakeRoute: ApiCronKeepAwakeRoute,
+  ApiDebugRecurringRoute: ApiDebugRecurringRoute,
   ApiTransactionsIdRoute: ApiTransactionsIdRoute,
   ApiBudgetsIndexRoute: ApiBudgetsIndexRoute,
   ApiSettingsIndexRoute: ApiSettingsIndexRoute,
